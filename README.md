@@ -1,0 +1,249 @@
+# stoX web
+
+**stoX** is a stocks portfolio manager. It keeps all of your holdings in one place, shows live prices,
+and calculates your profit or loss. This is the web version, built for the CPIT-405 (Web Applications)
+final project. It was rebuilt from stoX, a Java desktop app made for CPIT-252.
+
+Built with **React** (Vite) and React Router on the front end, a **PHP** API, and a **MariaDB** database.
+
+![The stoX dashboard](docs/screenshots/01-dashboard.jpg)
+
+## Features
+
+- **Search as you type** when adding a stock: type a ticker or company name and pick from the
+  suggestions (arrow keys and Enter, or the mouse). A ticker made only of digits is a Saudi (Tadawul)
+  stock, anything else is a US stock, and the app works out the market for you.
+- **Add purchases**, including fractional shares (for example 0.5). Buying a stock you already own adds to
+  its shares and recalculates the weighted average buy price.
+- **Three portfolio views:** the main portfolio with every holding, a US market portfolio and a Saudi
+  market portfolio, each with its own totals. The choice is kept in the address (`?portfolio=us`).
+- **Live prices:** US stocks from Finnhub and Saudi stocks from Sahmk (about 15 minutes delayed on the
+  free plan), with profit/loss per holding and totals for market value and profit/loss.
+- **Edit and delete** holdings. Double-click a row (or press Edit), then Enter saves and Escape cancels.
+- **Search and sort** the table: type a ticker to filter, click a column header to sort.
+- **Detail page** for each holding with its price, market value and percentage gain or loss.
+- **Form validation** in the browser and again on the server, with a clear message for each field.
+- **Two currencies:** US stocks in USD and Saudi (Tadawul) stocks in SAR, totalled separately.
+- **Works on phones.** On small screens less important columns are hidden so the buttons stay reachable.
+- **Accessible:** semantic HTML (header, nav, main, footer, table headers), a skip link, labelled
+  fields, text alternatives for images, and a + or - sign on profit/loss, never colour alone.
+
+Not built yet: user login.
+
+## Screenshots
+
+| Search suggestions | Saudi market portfolio |
+|---|---|
+| ![Typing "nvi" in the search box shows matching US stocks, with the first one highlighted](docs/screenshots/06-search-suggestions.jpg) | ![The Saudi market portfolio showing a delayed Saudi price](docs/screenshots/07-saudi-portfolio.jpg) |
+
+| Editing a row | Form validation |
+|---|---|
+| ![Editing a holding](docs/screenshots/02-edit-row.jpg) | ![Add purchase form showing validation messages](docs/screenshots/03-add-purchase-validation.jpg) |
+
+| Holding details | On a phone |
+|---|---|
+| ![Detail page for one holding](docs/screenshots/04-holding-detail.jpg) | <img src="docs/screenshots/05-dashboard-phone.jpg" alt="The dashboard on a phone-sized screen" width="260"> |
+
+*All screenshots were taken from the running app with real prices: US prices from Finnhub, and Saudi
+prices from Sahmk, which are delayed about 15 minutes on the free plan (the small "(delayed)" note).*
+
+## What you need
+
+- Node.js 20 or newer
+- PHP 8.1 or newer with the `pdo_mysql` and `curl` extensions (XAMPP 8.2 has both)
+- MariaDB 10.4 or newer (MySQL also works)
+- A free [Finnhub](https://finnhub.io/) API key for live US prices and a free
+  [Sahmk](https://www.sahmk.sa/developers/register) API key for live Saudi prices (the app still works
+  without them; prices then show "n/a" with a message that says why)
+
+On Windows these instructions assume XAMPP in `C:\xampp`. XAMPP does not add PHP or MariaDB to your
+PATH, so the commands use full paths.
+
+## Set it up (once)
+
+1. **Install the front-end packages**, from the `frontend` folder:
+
+   ```powershell
+   npm install
+   ```
+
+2. **Start MariaDB** (leave this window open):
+
+   ```powershell
+   C:\xampp\mysql\bin\mysqld.exe --defaults-file=C:\xampp\mysql\bin\my.ini --console
+   ```
+
+3. **Create the database**, from the `stox-web` folder:
+
+   ```powershell
+   Get-Content database\install.sql -Raw | C:\xampp\mysql\bin\mysql.exe -u root
+   ```
+
+   XAMPP's `root` account has no password by default. If yours does, or you use another user, set
+   `STOX_DB_USER` and `STOX_DB_PASS` before starting PHP (also `STOX_DB_HOST`, `STOX_DB_PORT`,
+   `STOX_DB_NAME`).
+
+4. **Add your price keys.** Copy `backend/config/local.example.php` to `backend/config/local.php`
+   and paste your Finnhub key and your Sahmk key. `local.php` is listed in `.gitignore`, so it is not
+   shared. (The `STOX_FINNHUB_KEY` and `STOX_SAHMK_KEY` environment variables also work, and win over
+   `local.php`.) Restart the PHP server after changing keys.
+
+## Run it
+
+### Option A: the demo (one address, easiest)
+
+From the `stox-web` folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-demo.ps1 -NoTunnel
+```
+
+It builds the React app, starts MariaDB if needed, and serves the app and the API together at
+**http://localhost:8000**. Stop it with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\stop-demo.ps1
+```
+
+> Windows normally blocks scripts ("running scripts is disabled on this system"). The
+> `-ExecutionPolicy Bypass` part allows these scripts for that one run only, and changes no setting.
+> That is why the commands are written this way instead of `.\start-demo.ps1`.
+
+### Option B: development mode (React reloads as you edit)
+
+Use three windows. MariaDB must be running first (step 2 above).
+
+```powershell
+# window 1, from the stox-web folder: the PHP API
+C:\xampp\php\php.exe -S localhost:8000 -t backend
+
+# window 2, from stox-web\frontend: the React app
+npm run dev
+```
+
+Open the address Vite prints (usually http://localhost:5173). Vite forwards `/api/*` to the PHP server.
+
+### Present it with ngrok
+
+GitHub Pages cannot run PHP or a database, so the project is shown from your own computer and
+[ngrok](https://ngrok.com/) gives it a public link. After installing ngrok and running
+`ngrok config add-authtoken YOUR_TOKEN` once, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-demo.ps1
+```
+
+It prints the public link. When you finish, stop everything (this also closes the public link):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\stop-demo.ps1
+```
+
+> **Warning:** while the link is up, anyone who has it can add, edit and delete holdings and use your
+> Finnhub and Sahmk request limits, because there is no login yet. Share it only while presenting. The free
+> ngrok plan shows a "Visit Site" page on the first visit, and the link changes every time.
+
+## Live prices
+
+Prices come from two services **through PHP**, so your keys never reach the browser:
+
+| Market | Service | Notes |
+|---|---|---|
+| US | [Finnhub](https://finnhub.io/) | Saved for 5 minutes |
+| Saudi (Tadawul) | [Sahmk](https://www.sahmk.sa/api-docs.md) | The free plan allows **100 requests a day** and delays prices about 15 minutes, so they are saved for 15 minutes and marked "(delayed)" |
+
+- Reloading the page or pressing **Refresh prices** reuses a saved price until it expires, so the free
+  request limits are not used up.
+- If a service fails, the last saved price is shown marked "(saved)", with the reason on hover. If
+  nothing is saved, the price shows "n/a" and a warning explains why.
+- A failure that affects every stock of one market (no key, rejected key, rate limit, service down)
+  stops the rest of that market's requests, so an outage costs one wait, not one per stock. The other
+  market is not affected.
+- The Sahmk key is sent in a request header, never in the web address.
+
+## API
+
+The PHP API returns JSON. In the demo it lives under `/api/`; in development mode use
+`/controllers/` on port 8000.
+
+| Method | URL | Action | Success |
+|---|---|---|---|
+| GET | `holdings.php` | list holdings | 200 |
+| POST | `holdings.php` | add a purchase (JSON body) | 201 |
+| PUT | `holdings.php?id=3` | correct quantity and price (JSON body) | 200 |
+| DELETE | `holdings.php?id=3` | delete a holding | 200 |
+| GET | `prices.php` | current price of every stock, keyed `MARKET:TICKER` | 200 |
+| GET | `suggestions.php?q=nvi` | up to 8 matching stocks from the CSV lists | 200 |
+
+Errors: 400 (bad id or body), 404 (no such holding), 405 (method), 422 (invalid fields), 500.
+
+The market must match the ticker: a ticker made only of digits belongs to `Tadawul`, any other ticker to
+`US`. The server rejects a purchase with the wrong market (422).
+
+Try it from PowerShell while the demo is running:
+
+```powershell
+Invoke-RestMethod http://localhost:8000/api/holdings.php
+Invoke-RestMethod http://localhost:8000/api/holdings.php -Method Post -ContentType 'application/json' `
+  -Body '{"ticker":"AAPL","market":"US","quantity":"5","price":"200"}'
+```
+
+Buying AAPL again raises the quantity and recalculates the weighted average price. For example, the
+sample row (10 shares at 150) plus 5 at 200 becomes 15 shares at 166.6667.
+
+## Pages
+
+| Address | Page |
+|---|---|
+| `/` | Dashboard: holdings, prices, profit/loss, search and sort. `/?portfolio=us` and `/?portfolio=tadawul` show one market |
+| `/add` | Add a purchase, with search suggestions |
+| `/holdings/:id` | Details for one holding |
+| `/about` | About stoX |
+
+## Folder layout
+
+```
+stox-web/
+  backend/
+    config/config.php         settings (env vars override defaults, local.php overrides both)
+    config/local.example.php  copy to local.php and add your Finnhub and Sahmk keys
+    data/stocks-us.csv        US stock list for the search suggestions
+    data/stocks-tadawul.csv   Saudi stock list for the search suggestions
+    models/Database.php       PDO connection
+    models/HoldingModel.php   all SQL for the holdings table
+    models/PriceModel.php     saved prices (price_cache table)
+    models/FinnhubClient.php  asks Finnhub for a US price
+    models/SahmkClient.php    asks Sahmk for a Saudi price
+    models/PriceException.php the errors the two price clients raise
+    models/StockCatalog.php   searches the CSV lists and decides a ticker's market
+    controllers/holdings.php  list, add, edit, delete (validation + JSON responses)
+    controllers/prices.php    current prices for the whole portfolio
+    controllers/suggestions.php  search suggestions
+    controllers/respond.php   shared JSON response helper
+    router.php                demo router: serves the built React app and the API on one address
+  database/install.sql        creates the database, tables and sample rows
+  docs/screenshots/           the pictures used in this README
+  frontend/                   React app (Vite)
+    src/App.jsx               routes (React Router)
+    src/pages/                Dashboard, AddHolding, HoldingDetail, About, NotFound
+    src/components/           Layout, HoldingForm, StockSearch (suggestions box), HoldingsTable,
+                              HoldingRow, Totals, PriceDisplay, PnlDisplay, FormField
+    src/contexts/             HoldingsContext (shared portfolio and price state)
+    src/validation.js         client-side form validation
+    src/format.js             money formatting and profit/loss maths
+    src/api.js                calls to the PHP API
+  start-demo.ps1, stop-demo.ps1   start and stop the demo (and the ngrok link)
+```
+
+## Limits and notes
+
+- This setup is for your own computer. It has no login and uses the default passwordless `root`
+  database account, so do not host it on the internet as it is.
+- API keys stay in PHP, never in the React code.
+- Search suggestions follow one rule: digits search the Saudi list, anything else the US list. So a
+  Saudi company cannot be found by typing its name in letters. Tickers that are not in the lists can
+  still be typed and added by hand.
+- The two stock lists are static CSV files, so very new listings may be missing from the suggestions.
+- Check Sahmk's [commercial usage policy](https://www.sahmk.sa/en/legal/commercial-usage) before
+  showing its prices to other people (for example through the public ngrok link).
+- Credit: stoX began as a Java desktop project for CPIT-252, built with Yazan Alyami and Khalid Shubayli.

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+# Any private settings file (local.php, local22.php, local-backup.php...), but not the example
+backend/config/local*.php
+!backend/config/local.example.php
+*.log
