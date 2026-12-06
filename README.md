@@ -31,7 +31,8 @@ Built with **React** (Vite) and React Router on the front end, a **PHP** API, an
 - **Login page:** the dashboard, the add form and the holding pages need a login (Firebase
   Authentication). Visitors who are not logged in are sent to `/login`. See [Set up the login](#set-up-the-login-firebase).
 
-Not built yet: a login that protects the PHP API itself (see the warning in that section).
+Not built yet: separate portfolios per user, and a login that protects the PHP API itself (see the
+warning in that section).
 
 ## Screenshots
 
@@ -163,9 +164,14 @@ else can register. Do this once:
 The Firebase config only identifies your project to the browser, so it is committed with the code.
 Who may sign in is decided by the accounts you create in the console.
 
-> **Warning:** the login hides the React pages, but **the PHP API is not protected**. Anyone who
-> knows the address can still call `/api/holdings.php` directly. Protecting the API would need the
-> server to check who is calling, which is not built yet.
+> **Warning:** the login hides the React pages, but it does not decide whose data you see.
+> - **Everyone who logs in shares one portfolio.** The `holdings` table has no user column, so a
+>   second account sees, edits and deletes the same holdings as the first.
+> - **The PHP API is not protected.** Anyone who knows the address can still call
+>   `/api/holdings.php` directly.
+>
+> Fixing both would need the server to check who is calling and store a user with each holding. That is
+> not built, so use one shared portfolio (for example a single demo account).
 
 ## Run it
 
@@ -351,7 +357,7 @@ stox-web/
 
 ## Limits and notes
 
-- This setup is for your own computer. The login page only protects the React pages, not the PHP API. With XAMPP it uses the default passwordless
+- This setup is for your own computer. The login page only protects the React pages, not the PHP API, and all accounts share one portfolio. With XAMPP it uses the default passwordless
   `root` database account (on a Mac, the `stox` account from the macOS steps), so do not host it on
   the internet as it is.
 - API keys stay in PHP, never in the React code.
