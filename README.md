@@ -57,7 +57,7 @@ prices from Sahmk, which are delayed about 15 minutes on the free plan (the smal
   without them; prices then show "n/a" with a message that says why)
 
 On Windows these instructions assume XAMPP in `C:\xampp`. XAMPP does not add PHP or MariaDB to your
-PATH, so the commands use full paths.
+PATH, so the commands use full paths. On a Mac, see [Set it up on macOS](#set-it-up-on-macos-once).
 
 ## Set it up (once)
 
@@ -88,6 +88,62 @@ PATH, so the commands use full paths.
    shared. (The `STOX_FINNHUB_KEY` and `STOX_SAHMK_KEY` environment variables also work, and win over
    `local.php`.) Restart the PHP server after changing keys.
 
+## Set it up on macOS (once)
+
+These steps use [Homebrew](https://brew.sh/) instead of XAMPP. Skip them on Windows.
+
+1. **Install PHP and MariaDB** (Node.js 20 or newer is also needed):
+
+   ```bash
+   brew install php mariadb
+   ```
+
+2. **Install the front-end packages**, from the `frontend` folder:
+
+   ```bash
+   npm install
+   ```
+
+3. **Start MariaDB** (leave this window open, or add `&` at the end to run it in the background):
+
+   ```bash
+   /opt/homebrew/opt/mariadb/bin/mariadbd-safe --datadir=/opt/homebrew/var/mysql
+   ```
+
+   On an Intel Mac, Homebrew lives in `/usr/local` instead of `/opt/homebrew`.
+
+4. **Create the database**, from the `stox-web` folder. Homebrew's MariaDB lets your own Mac user in
+   without a password, but not `root` (and PHP connects over TCP, which needs a password), so the app
+   uses its own account. Choose your own password instead of `choose-a-password`:
+
+   ```bash
+   mariadb < database/install.sql
+   ```
+
+   ```bash
+   mariadb -e "CREATE USER 'stox'@'localhost' IDENTIFIED BY 'choose-a-password'; CREATE USER 'stox'@'127.0.0.1' IDENTIFIED BY 'choose-a-password'; GRANT SELECT, INSERT, UPDATE, DELETE ON stox.* TO 'stox'@'localhost'; GRANT SELECT, INSERT, UPDATE, DELETE ON stox.* TO 'stox'@'127.0.0.1';"
+   ```
+
+5. **Add the database login and your price keys.** Copy `backend/config/local.example.php` to
+   `backend/config/local.php`, then add the `db_user` and `db_pass` lines next to the two keys:
+
+   ```bash
+   cp backend/config/local.example.php backend/config/local.php
+   ```
+
+   ```php
+   return [
+       'db_user'     => 'stox',
+       'db_pass'     => 'choose-a-password',
+       'finnhub_key' => 'PASTE_YOUR_FINNHUB_KEY_HERE',
+       'sahmk_key'   => 'PASTE_YOUR_SAHMK_KEY_HERE',
+   ];
+   ```
+
+   `local.php` is listed in `.gitignore`, so it is not shared.
+
+Then run the demo with `./start-demo.sh` (see Option A below).
+
 ## Run it
 
 ### Option A: the demo (one address, easiest)
@@ -109,6 +165,16 @@ powershell -ExecutionPolicy Bypass -File .\stop-demo.ps1
 > `-ExecutionPolicy Bypass` part allows these scripts for that one run only, and changes no setting.
 > That is why the commands are written this way instead of `.\start-demo.ps1`.
 
+**On a Mac**, use the shell scripts instead, from the `stox-web` folder:
+
+```bash
+./start-demo.sh --no-tunnel
+```
+
+```bash
+./stop-demo.sh
+```
+
 ### Option B: development mode (React reloads as you edit)
 
 Use three windows. MariaDB must be running first (step 2 above).
@@ -120,6 +186,8 @@ C:\xampp\php\php.exe -S localhost:8000 -t backend
 # window 2, from stox-web\frontend: the React app
 npm run dev
 ```
+
+On a Mac, window 1 is `php -S localhost:8000 -t backend` (PHP from Homebrew is already on your PATH).
 
 Open the address Vite prints (usually http://localhost:5173). Vite forwards `/api/*` to the PHP server.
 
@@ -137,6 +205,16 @@ It prints the public link. When you finish, stop everything (this also closes th
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\stop-demo.ps1
+```
+
+On a Mac the same two steps are:
+
+```bash
+./start-demo.sh
+```
+
+```bash
+./stop-demo.sh
 ```
 
 > **Warning:** while the link is up, anyone who has it can add, edit and delete holdings and use your
@@ -188,6 +266,14 @@ Invoke-RestMethod http://localhost:8000/api/holdings.php -Method Post -ContentTy
   -Body '{"ticker":"AAPL","market":"US","quantity":"5","price":"200"}'
 ```
 
+On a Mac you can use `curl` instead:
+
+```bash
+curl http://localhost:8000/api/holdings.php
+curl -X POST http://localhost:8000/api/holdings.php -H 'Content-Type: application/json' \
+  -d '{"ticker":"AAPL","market":"US","quantity":"5","price":"200"}'
+```
+
 Buying AAPL again raises the quantity and recalculates the weighted average price. For example, the
 sample row (10 shares at 150) plus 5 at 200 becomes 15 shares at 166.6667.
 
@@ -232,13 +318,15 @@ stox-web/
     src/validation.js         client-side form validation
     src/format.js             money formatting and profit/loss maths
     src/api.js                calls to the PHP API
-  start-demo.ps1, stop-demo.ps1   start and stop the demo (and the ngrok link)
+  start-demo.ps1, stop-demo.ps1   start and stop the demo (and the ngrok link) on Windows
+  start-demo.sh, stop-demo.sh     the same for macOS
 ```
 
 ## Limits and notes
 
-- This setup is for your own computer. It has no login and uses the default passwordless `root`
-  database account, so do not host it on the internet as it is.
+- This setup is for your own computer. It has no login. With XAMPP it uses the default passwordless
+  `root` database account (on a Mac, the `stox` account from the macOS steps), so do not host it on
+  the internet as it is.
 - API keys stay in PHP, never in the React code.
 - Search suggestions follow one rule: digits search the Saudi list, anything else the US list. So a
   Saudi company cannot be found by typing its name in letters. Tickers that are not in the lists can
