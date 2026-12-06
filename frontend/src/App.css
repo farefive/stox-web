@@ -2,7 +2,8 @@
   /* Dark theme, same colours as the stoX desktop app */
   --bg: #0d1117;
   --card: #161b22;
-  --raised: #1c232c; /* hover rows and the active suggestion */
+  --raised: #1c232c; /* hover rows */
+  --highlight: rgba(0, 212, 170, 0.2); /* the suggestion chosen with the arrow keys */
   --text: #e6edf3;
   --muted: #8b949e; /* 5.9:1 or better on every background used, so text passes WCAG AA */
   --accent: #00d4aa; /* teal: links, buttons, focus rings */
@@ -24,6 +25,7 @@ body.light {
   --bg: #f4f6fa;
   --card: #ffffff;
   --raised: #eaf0fa;
+  --highlight: #cdeee6;
   --text: #1c2333;
   --muted: #5d6779;
   --accent: #007a64; /* darker teal, 4.5:1 or better on white */
@@ -60,7 +62,7 @@ h2 { margin: 1.25rem 0 0.5rem; font-size: 1.1rem; }
 
 .container {
   width: 100%;
-  max-width: 860px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 1.25rem;
   flex: 1;
@@ -89,7 +91,7 @@ h2 { margin: 1.25rem 0 0.5rem; font-size: 1.1rem; }
   text-decoration: none;
 }
 
-.site-header nav { display: flex; gap: 1.25rem; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
 .site-header nav a { font-weight: 600; text-decoration: none; }
 .site-header nav a:hover { text-decoration: underline; }
 .site-header nav { align-items: center; }
@@ -203,7 +205,7 @@ label, .field {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.suggestions li.active { background: var(--raised); }
+.suggestions li.active { background: var(--highlight); }
 
 .market-hint { color: var(--gain); font-size: 0.8rem; font-weight: 600; }
 .field-hint { color: var(--muted); font-size: 0.8rem; }
@@ -257,7 +259,8 @@ button.danger { background: var(--danger); color: var(--on-accent); }
 .toolbar label { flex: 1; max-width: 280px; }
 .result-count { margin: 0; color: var(--muted); font-size: 0.85rem; }
 
-.table-wrap { overflow-x: auto; }
+/* position: relative keeps the hidden table caption inside the wrapper, so it cannot widen the page */
+.table-wrap { overflow-x: auto; position: relative; }
 
 table { width: 100%; border-collapse: collapse; }
 
