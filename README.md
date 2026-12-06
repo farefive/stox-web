@@ -28,7 +28,10 @@ Built with **React** (Vite) and React Router on the front end, a **PHP** API, an
 - **Accessible:** semantic HTML (header, nav, main, footer, table headers), a skip link, labelled
   fields, text alternatives for images, and a + or - sign on profit/loss, never colour alone.
 
-Not built yet: user login.
+- **Login page:** the dashboard, the add form and the holding pages need a login (Firebase
+  Authentication). Visitors who are not logged in are sent to `/login`. See [Set up the login](#set-up-the-login-firebase).
+
+Not built yet: a login that protects the PHP API itself (see the warning in that section).
 
 ## Screenshots
 
@@ -144,6 +147,26 @@ These steps use [Homebrew](https://brew.sh/) instead of XAMPP. Skip them on Wind
 
 Then run the demo with `./start-demo.sh` (see Option A below).
 
+## Set up the login (Firebase)
+
+The login uses [Firebase Authentication](https://firebase.google.com/), as in the course notes
+(React notes, slides 49-60). There is no sign-up page: you create the accounts yourself, so nobody
+else can register. Do this once:
+
+1. Create a project at [console.firebase.google.com](https://console.firebase.google.com/).
+2. **Project settings > Your apps:** register a web app and copy its `firebaseConfig` object.
+3. **Authentication > Sign-in method:** enable **Email/Password**.
+4. **Authentication > Users > Add user:** create your account (an email and a password).
+5. Paste the config values into `frontend/src/firebase.js`, then rebuild (`./start-demo.sh` or
+   `start-demo.ps1` does this for you). Until you do, the login page says "Firebase is not set up yet".
+
+The Firebase config only identifies your project to the browser, so it is committed with the code.
+Who may sign in is decided by the accounts you create in the console.
+
+> **Warning:** the login hides the React pages, but **the PHP API is not protected**. Anyone who
+> knows the address can still call `/api/holdings.php` directly. Protecting the API would need the
+> server to check who is calling, which is not built yet.
+
 ## Run it
 
 ### Option A: the demo (one address, easiest)
@@ -218,7 +241,7 @@ On a Mac the same two steps are:
 ```
 
 > **Warning:** while the link is up, anyone who has it can add, edit and delete holdings and use your
-> Finnhub and Sahmk request limits, because there is no login yet. Share it only while presenting. The free
+> Finnhub and Sahmk request limits, because the API itself has no login (the login page only protects the React pages). Share it only while presenting. The free
 > ngrok plan shows a "Visit Site" page on the first visit, and the link changes every time.
 
 ## Live prices
@@ -284,7 +307,8 @@ sample row (10 shares at 150) plus 5 at 200 becomes 15 shares at 166.6667.
 | `/` | Dashboard: holdings, prices, profit/loss, search and sort. `/?portfolio=us` and `/?portfolio=tadawul` show one market |
 | `/add` | Add a purchase, with search suggestions |
 | `/holdings/:id` | Details for one holding |
-| `/about` | About stoX |
+| `/login` | Log in (public). Visitors who are not logged in are sent here from every private page |
+| `/about` | About stoX (public) |
 
 ## Folder layout
 
@@ -311,10 +335,13 @@ stox-web/
   docs/screenshots/           the pictures used in this README
   frontend/                   React app (Vite)
     src/App.jsx               routes (React Router)
-    src/pages/                Dashboard, AddHolding, HoldingDetail, About, NotFound
+    src/pages/                Dashboard, AddHolding, HoldingDetail, Login, About, NotFound
     src/components/           Layout, HoldingForm, StockSearch (suggestions box), HoldingsTable,
                               HoldingRow, Totals, PriceDisplay, PnlDisplay, FormField
-    src/contexts/             HoldingsContext (shared portfolio and price state)
+    src/contexts/             HoldingsContext (shared portfolio and price state),
+                              AuthContext (who is logged in)
+    src/firebase.js           your Firebase config
+    src/components/ProtectedRoute.jsx  sends visitors who are not logged in to /login
     src/validation.js         client-side form validation
     src/format.js             money formatting and profit/loss maths
     src/api.js                calls to the PHP API
@@ -324,7 +351,7 @@ stox-web/
 
 ## Limits and notes
 
-- This setup is for your own computer. It has no login. With XAMPP it uses the default passwordless
+- This setup is for your own computer. The login page only protects the React pages, not the PHP API. With XAMPP it uses the default passwordless
   `root` database account (on a Mac, the `stox` account from the macOS steps), so do not host it on
   the internet as it is.
 - API keys stay in PHP, never in the React code.

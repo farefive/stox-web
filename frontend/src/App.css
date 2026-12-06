@@ -61,6 +61,12 @@ h2 { margin: 1.25rem 0 0.5rem; font-size: 1.1rem; }
 .site-header nav { display: flex; gap: 1.25rem; }
 .site-header nav a { font-weight: 600; text-decoration: none; }
 .site-header nav a:hover { text-decoration: underline; }
+.site-header nav { align-items: center; }
+.site-header nav button { padding: 0.35rem 0.8rem; align-self: auto; }
+
+/* Login page: a narrow card with the fields stacked */
+.login-card { max-width: 420px; margin-left: auto; margin-right: auto; }
+.login-card form { grid-template-columns: 1fr; }
 
 .site-footer {
   padding: 1rem 1.25rem;
