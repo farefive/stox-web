@@ -67,40 +67,48 @@ fi
 
 echo "3/4 Starting the app on http://localhost:8000 ..."
 if port_in_use 8000; then
-    echo "Port 8000 is already in use. Run ./stop-demo.sh first." >&2
-    exit 1
+    # Reuse a stoX server that is already running; refuse if something else owns the port.
+    if curl -s --max-time 2 http://localhost:8000/api/holdings.php | grep -q '"holdings"'; then
+        echo "    (the stoX app is already running on port 8000)"
+    else
+        echo "Port 8000 is used by something else. Run ./stop-demo.sh or close that program first." >&2
+        exit 1
+    fi
+else
+    nohup php -S localhost:8000 -t "$root/frontend/dist" "$root/backend/router.php" \
+        >"$logs/php.log" 2>&1 &
+    wait_port 8000 15 "The PHP server"
 fi
-nohup php -S localhost:8000 -t "$root/frontend/dist" "$root/backend/router.php" \
-    >"$logs/php.log" 2>&1 &
-wait_port 8000 15 "The PHP server"
-echo "    Local address: http://localhost:8000"
-
-if $no_tunnel; then
-    echo "Done (no tunnel). Stop with ./stop-demo.sh"
-    exit 0
-fi
-
-echo "4/4 Opening the ngrok tunnel..."
-command -v ngrok >/dev/null || { echo "ngrok not found. Run: brew install ngrok" >&2; exit 1; }
-if port_in_use 4040; then
-    echo "ngrok seems to be running already (port 4040). Run ./stop-demo.sh first." >&2
-    exit 1
-fi
-nohup ngrok http 8000 >"$logs/ngrok.log" 2>&1 &
 
 public_url=""
-for ((i = 0; i < 20 && -z "$public_url"; i++)); do
-    sleep 1
-    public_url="$(curl -s --max-time 2 http://127.0.0.1:4040/api/tunnels 2>/dev/null \
-        | grep -o 'https://[^"]*' | head -n 1 || true)"
-done
+if ! $no_tunnel; then
+    echo "4/4 Opening the ngrok tunnel..."
+    command -v ngrok >/dev/null || { echo "ngrok not found. Run: brew install ngrok" >&2; exit 1; }
+    if port_in_use 4040; then
+        echo "    (ngrok is already running)"
+    else
+        nohup ngrok http 8000 >"$logs/ngrok.log" 2>&1 &
+    fi
+    for ((i = 0; i < 20; i++)); do
+        public_url="$(curl -s --max-time 2 http://127.0.0.1:4040/api/tunnels 2>/dev/null \
+            | grep -o 'https://[^"]*' | head -n 1 || true)"
+        [[ -n "$public_url" ]] && break
+        sleep 1
+    done
+fi
 
-if [[ -n "$public_url" ]]; then
-    echo
+echo
+echo "Local link:  http://localhost:8000"
+if $no_tunnel; then
+    echo "Public link: (none, started with --no-tunnel)"
+elif [[ -n "$public_url" ]]; then
     echo "Public link: $public_url"
+    echo "ngrok status page: http://127.0.0.1:4040"
     echo '(ngrok shows a "Visit Site" warning page the first time. That is normal on the free plan.)'
 else
-    echo "Warning: ngrok did not report a public link. Check that you ran: ngrok config add-authtoken YOUR_TOKEN" >&2
-    echo "         Its error message is in $logs/ngrok.log" >&2
+    echo "Public link: (ngrok did not report one)" >&2
+    echo "Check that you ran: ngrok config add-authtoken YOUR_TOKEN" >&2
+    echo "Its error message is in $logs/ngrok.log" >&2
 fi
+echo
 echo "Stop everything with ./stop-demo.sh"
