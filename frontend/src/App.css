@@ -1,13 +1,41 @@
 :root {
-  --bg: #f4f6fa;
-  --card: #ffffff;
-  --text: #1c2333;
-  --muted: #5d6779;
-  --accent: #1c68e0; /* 4.7:1 or better on every background used, so links pass WCAG AA */
-  --danger: #c62828;
-  --border: #dde2ec;
+  /* Dark theme, same colours as the stoX desktop app */
+  --bg: #0d1117;
+  --card: #161b22;
+  --raised: #1c232c; /* hover rows and the active suggestion */
+  --text: #e6edf3;
+  --muted: #8b949e; /* 5.9:1 or better on every background used, so text passes WCAG AA */
+  --accent: #00d4aa; /* teal: links, buttons, focus rings */
+  --on-accent: #0d1117; /* dark text on teal and red buttons */
+  --gain: #3fb950;
+  --danger: #f85149;
+  --border: #30363d;
+  --warn-bg: rgba(227, 179, 65, 0.12);
+  --warn-border: #9e6a03;
+  --warn-text: #e3b341;
+  --shadow: rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--text);
+}
+
+/* Light mode: the ThemeToggle button adds the class "light" to the body, which replaces the colours. */
+body.light {
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --raised: #eaf0fa;
+  --text: #1c2333;
+  --muted: #5d6779;
+  --accent: #007a64; /* darker teal, 4.5:1 or better on white */
+  --on-accent: #ffffff;
+  --gain: #1b7f3b;
+  --danger: #c62828;
+  --border: #dde2ec;
+  --warn-bg: #fff6e0;
+  --warn-border: #f0d58a;
+  --warn-text: #6b4b00;
+  --shadow: rgba(28, 35, 51, 0.15);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -15,6 +43,7 @@
 body {
   margin: 0;
   background: var(--bg);
+  color: var(--text);
 }
 
 a { color: var(--accent); }
@@ -47,6 +76,8 @@ h2 { margin: 1.25rem 0 0.5rem; font-size: 1.1rem; }
   background: var(--card);
   border-bottom: 1px solid var(--border);
 }
+
+.brand img { border-radius: 8px; }
 
 .brand {
   display: flex;
@@ -152,7 +183,7 @@ label, .field {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 8px;
-  box-shadow: 0 6px 18px rgba(28, 35, 51, 0.15);
+  box-shadow: 0 6px 18px var(--shadow);
 }
 
 .suggestions li {
@@ -172,9 +203,9 @@ label, .field {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.suggestions li.active { background: #e4edfd; }
+.suggestions li.active { background: var(--raised); }
 
-.market-hint { color: #1b7f3b; font-size: 0.8rem; font-weight: 600; }
+.market-hint { color: var(--gain); font-size: 0.8rem; font-weight: 600; }
 .field-hint { color: var(--muted); font-size: 0.8rem; }
 
 input, select {
@@ -183,7 +214,7 @@ input, select {
   padding: 0.55rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: #fff;
+  background: var(--bg);
 }
 
 input[aria-invalid='true'] { border-color: var(--danger); }
@@ -195,7 +226,7 @@ button {
   border: 0;
   border-radius: 6px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   cursor: pointer;
   align-self: end;
 }
@@ -203,12 +234,12 @@ button {
 button:disabled { opacity: 0.6; cursor: wait; }
 
 button.secondary {
-  background: #fff;
+  background: transparent;
   color: var(--text);
   border: 1px solid var(--border);
 }
 
-button.danger { background: var(--danger); }
+button.danger { background: var(--danger); color: var(--on-accent); }
 
 .error, .field-error { color: var(--danger); }
 .field-error { font-size: 0.8rem; }
@@ -240,7 +271,7 @@ th, td {
 th { font-size: 0.8rem; text-transform: uppercase; color: var(--muted); }
 .num { text-align: right; }
 
-tbody tr:hover { background: #f7f9fd; }
+tbody tr:hover { background: var(--raised); }
 
 /* Column header buttons look like plain header text */
 .sort-button {
@@ -259,25 +290,95 @@ td button { padding: 0.35rem 0.7rem; font-size: 0.85rem; margin-left: 0.4rem; }
 td input { width: 7.5rem; text-align: right; padding: 0.35rem 0.5rem; }
 td.actions { white-space: nowrap; }
 .confirm-text { font-size: 0.85rem; color: var(--danger); }
-tr.editing { background: #f0f5ff; }
+tr.editing { background: var(--raised); }
 tr.problem-row td { border-bottom: 1px solid var(--border); padding-top: 0; }
 tr.problem-row p { margin: 0.25rem 0; font-size: 0.85rem; }
 
-.totals { margin-top: 0.9rem; font-weight: 600; }
-.totals p { margin: 0.25rem 0; }
+/* ----- summary cards and charts ----- */
+h3 { margin: 0.75rem 0 0.4rem; font-size: 1rem; }
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+.summary-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.2rem 1rem 0.8rem;
+}
+.summary-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0;
+}
+.summary-card dt { color: var(--muted); font-size: 0.9rem; }
+.summary-card dd { margin: 0; text-align: right; font-weight: 600; white-space: nowrap; }
+
+/* Allocation: one stacked bar per currency, then its legend */
+.stack {
+  display: flex;
+  height: 1.6rem;
+  gap: 2px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.stack-segment { min-width: 2px; }
+.legend {
+  list-style: none;
+  margin: 0.6rem 0 1rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.35rem 1rem;
+  font-size: 0.9rem;
+}
+.swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.4rem;
+  border-radius: 3px;
+}
+
+/* Profit/loss: name, a bar either side of the middle line, then the figures */
+.pnl-chart { list-style: none; margin: 0.5rem 0 1rem; padding: 0; }
+.pnl-chart li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr minmax(11rem, auto);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  font-size: 0.9rem;
+}
+.pnl-name { font-weight: 600; }
+.pnl-track { display: flex; height: 1rem; }
+.pnl-half { flex: 1; display: flex; }
+.pnl-negative { justify-content: flex-end; border-right: 2px solid var(--muted); }
+.pnl-bar { display: block; height: 100%; min-width: 2px; }
+.gain-bar { background: var(--gain); border-radius: 0 4px 4px 0; }
+.loss-bar { background: var(--danger); border-radius: 4px 0 0 4px; }
+.pnl-figures { text-align: right; }
+
+@media (max-width: 600px) {
+  .pnl-chart li { grid-template-columns: 4rem 1fr; }
+  .pnl-figures { grid-column: 1 / -1; text-align: left; }
+}
 
 /* Prices and profit/loss. The + or - sign is always shown, so colour is only a hint. */
 .muted { color: var(--muted); }
 .note { display: block; font-size: 0.72rem; }
-.gain { color: #1b7f3b; font-weight: 600; }
+.gain { color: var(--gain); font-weight: 600; }
 .loss { color: var(--danger); font-weight: 600; }
 .warning {
   margin: 0 0 0.9rem;
   padding: 0.6rem 0.8rem;
-  background: #fff6e0;
-  border: 1px solid #f0d58a;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
   border-radius: 6px;
-  color: #6b4b00;
+  color: var(--warn-text);
   font-size: 0.9rem;
 }
 

@@ -21,6 +21,20 @@ Built with **React** (Vite) and React Router on the front end, a **PHP** API, an
   free plan), with profit/loss per holding and totals for market value and profit/loss.
 - **Edit and delete** holdings. Double-click a row (or press Edit), then Enter saves and Escape cancels.
 - **Search and sort** the table: type a ticker to filter, click a column header to sort.
+- **Summary cards** for the portfolio on screen, one per currency: total cost, market value,
+  profit/loss in amount and percent, and the best and worst performer.
+- **Charts** drawn with plain HTML and CSS (no chart library): an **allocation** bar per currency
+  showing each holding's share of market value (small ones grouped as "Other"), and a
+  **profit/loss by holding** chart of each holding's return in percent, best first. Every bar sits next
+  to the same figures in text, and gains and losses carry a + or - sign, so nothing depends on colour.
+  They follow the selected portfolio and appear once prices are available.
+- **Currency option** ("Show amounts in"): keep each market in its own currency (default), or convert
+  the summary and both charts to US dollars or Saudi riyals. The riyal is pegged to the dollar, so a
+  fixed rate of 1 USD = 3.75 SAR is used and no exchange-rate service is needed. The choice is kept in
+  the address (`?currency=usd`) next to the portfolio choice. The holdings table stays in each
+  stock's own currency.
+- **Dark and light mode**: dark (teal on dark grey, like the stoX desktop app) is the default. The
+  button in the header switches the colours and remembers the choice in a cookie for a year.
 - **Detail page** for each holding with its price, market value and percentage gain or loss.
 - **Form validation** in the browser and again on the server, with a clear message for each field.
 - **Two currencies:** US stocks in USD and Saudi (Tadawul) stocks in SAR, totalled separately.
@@ -342,14 +356,16 @@ stox-web/
   frontend/                   React app (Vite)
     src/App.jsx               routes (React Router)
     src/pages/                Dashboard, AddHolding, HoldingDetail, Login, About, NotFound
-    src/components/           Layout, HoldingForm, StockSearch (suggestions box), HoldingsTable,
-                              HoldingRow, Totals, PriceDisplay, PnlDisplay, FormField
+    src/components/           Layout, ThemeToggle, HoldingForm, StockSearch (suggestions box), HoldingsTable,
+                              HoldingRow, SummaryCards, AllocationChart, PnlChart,
+                              PriceDisplay, PnlDisplay, FormField
     src/contexts/             HoldingsContext (shared portfolio and price state),
                               AuthContext (who is logged in)
     src/firebase.js           your Firebase config
     src/components/ProtectedRoute.jsx  sends visitors who are not logged in to /login
     src/validation.js         client-side form validation
     src/format.js             money formatting and profit/loss maths
+    src/insights.js           the numbers behind the summary cards and charts
     src/api.js                calls to the PHP API
   start-demo.ps1, stop-demo.ps1   start and stop the demo (and the ngrok link) on Windows
   start-demo.sh, stop-demo.sh     the same for macOS

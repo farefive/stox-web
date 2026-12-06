@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import HoldingsTable from '../components/HoldingsTable.jsx'
-import Totals from '../components/Totals.jsx'
+import SummaryCards from '../components/SummaryCards.jsx'
+import AllocationChart from '../components/AllocationChart.jsx'
+import PnlChart from '../components/PnlChart.jsx'
 import { useHoldings } from '../contexts/HoldingsContext.jsx'
-import { costOf, pnlOf, priceKey } from '../format.js'
+import { SAR_PER_USD, costOf, pnlOf, priceKey } from '../format.js'
 import usePageTitle from '../usePageTitle.js'
 
 // The main portfolio holds everything; the other two are the US and Saudi stocks.
@@ -11,6 +13,14 @@ const PORTFOLIOS = [
   { key: 'all', label: 'Main portfolio (all holdings)', market: null },
   { key: 'us', label: 'US market', market: 'US' },
   { key: 'tadawul', label: 'Saudi market (Tadawul)', market: 'Tadawul' },
+]
+
+// How the amounts in the summary and the charts are shown: each market in its own
+// currency, or everything converted to one currency.
+const CURRENCIES = [
+  { key: 'original', label: 'Each market\'s own currency', code: null },
+  { key: 'usd', label: 'US dollar (USD)', code: 'USD' },
+  { key: 'sar', label: 'Saudi riyal (SAR)', code: 'SAR' },
 ]
 
 // Holdings without a price sort below the others.
@@ -52,10 +62,23 @@ export default function Dashboard() {
   const [searchParams, setSearchParams] = useSearchParams()
   const selected = PORTFOLIOS.find((p) => p.key === searchParams.get('portfolio')) || PORTFOLIOS[0]
 
+  const currency = CURRENCIES.find((c) => c.key === searchParams.get('currency')) || CURRENCIES[0]
+
+  // Both choices live in the address, so changing one keeps the other.
+  function changeParams(portfolioKey, currencyKey) {
+    const params = {}
+    if (portfolioKey !== 'all') params.portfolio = portfolioKey
+    if (currencyKey !== 'original') params.currency = currencyKey
+    setSearchParams(params)
+  }
+
   function handlePortfolioChange(event) {
-    const key = event.target.value
-    setSearchParams(key === 'all' ? {} : { portfolio: key })
+    changeParams(event.target.value, currency.key)
     setFilter('')
+  }
+
+  function handleCurrencyChange(event) {
+    changeParams(selected.key, event.target.value)
   }
 
   // Mouse (or keyboard Enter on the focused header button): click to sort.
@@ -135,6 +158,14 @@ export default function Dashboard() {
               </select>
             </label>
             <label>
+              Show amounts in
+              <select value={currency.key} onChange={handleCurrencyChange}>
+                {CURRENCIES.map((option) => (
+                  <option key={option.key} value={option.key}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+            <label>
               Search by ticker
               <input
                 type="search"
@@ -168,6 +199,8 @@ export default function Dashboard() {
             </p>
           )}
 
+          <SummaryCards holdings={inPortfolio} prices={prices} display={currency.code} />
+
           {inPortfolio.length === 0 && (
             <p>
               Nothing in this portfolio yet. <Link to="/add">Add a purchase</Link>.
@@ -189,8 +222,10 @@ export default function Dashboard() {
             <p>No holdings match &ldquo;{filter}&rdquo;. Press Escape to clear the search.</p>
           )}
 
-          <Totals holdings={inPortfolio} prices={prices} />
+          <AllocationChart holdings={inPortfolio} prices={prices} display={currency.code} />
+          <PnlChart holdings={inPortfolio} prices={prices} display={currency.code} />
           <p className="hint">
+            {currency.code && `Converted at a fixed rate of 1 USD = ${SAR_PER_USD} SAR (the riyal is pegged to the dollar). `}
             Tip: double-click a row to edit it. Enter saves, Escape cancels. Prices are saved for
             5 minutes (US) or 15 minutes (Saudi, which the free plan delays anyway), so refreshing
             often does not use up the free request limits.

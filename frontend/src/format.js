@@ -6,6 +6,15 @@ export const currencyOf = (market) => (market === 'Tadawul' ? 'SAR' : 'USD')
 // Saudi (Tadawul) stock, anything else is a US stock. (The server applies the same rule.)
 export const marketOf = (ticker) => (/^[0-9]+$/.test(ticker.trim()) ? 'Tadawul' : 'US')
 
+// The Saudi riyal is pegged to the US dollar at a fixed rate, so no exchange-rate service is needed.
+export const SAR_PER_USD = 3.75
+
+// Converts an amount between 'USD' and 'SAR'.
+export function convertMoney(amount, from, to) {
+  if (from === to) return amount
+  return from === 'USD' ? amount * SAR_PER_USD : amount / SAR_PER_USD
+}
+
 export const marketName = (market) => (market === 'Tadawul' ? 'Saudi market (Tadawul)' : 'US market')
 
 export function formatMoney(amount, currency) {
@@ -30,6 +39,14 @@ export function formatSigned(amount) {
   })
   if (amount > 0) return `+${text}`
   if (amount < 0) return `-${text}`
+  return text
+}
+
+// A percentage with an explicit + or - sign, for example +12.34% or -3.10%.
+export function formatPercent(percent) {
+  const text = `${Math.abs(percent).toFixed(2)}%`
+  if (percent > 0) return `+${text}`
+  if (percent < 0) return `-${text}`
   return text
 }
 

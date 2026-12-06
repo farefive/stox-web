@@ -1,5 +1,6 @@
 import { Link, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../contexts/AuthContext.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 // Page frame shared by every route: header, navigation, main area, footer.
 export default function Layout() {
@@ -21,13 +22,14 @@ export default function Layout() {
 
       <header className="site-header">
         <Link to="/" className="brand">
-          <img src="/logo.svg" alt="stoX logo" width="36" height="36" />
+          <img src="/logo.png" alt="stoX logo" width="36" height="36" />
           <span>stoX</span>
         </Link>
         <nav aria-label="Main">
           {user && <Link to="/">Dashboard</Link>}
           {user && <Link to="/add">Add purchase</Link>}
           <Link to="/about">About</Link>
+          <ThemeToggle />
           {user ? (
             <button type="button" className="secondary" onClick={handleLogout}>
               Log out
