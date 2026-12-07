@@ -8,3 +8,4 @@ backend/config/local*.php
 
 # Private study notes, kept on this computer only
 docs/course-topics.md
+docs/course-topics.pdf

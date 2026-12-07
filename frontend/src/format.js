@@ -15,8 +15,6 @@ export function convertMoney(amount, from, to) {
   return from === 'USD' ? amount * SAR_PER_USD : amount / SAR_PER_USD
 }
 
-export const marketName = (market) => (market === 'Tadawul' ? 'Saudi market (Tadawul)' : 'US market')
-
 export function formatMoney(amount, currency) {
   return `${currency} ${amount.toLocaleString('en-US', {
     minimumFractionDigits: 2,

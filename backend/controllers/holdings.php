@@ -4,7 +4,8 @@ declare(strict_types=1);
 /**
  * Holdings API.
  *   GET    /controllers/holdings.php          -> list all holdings
- *   POST   /controllers/holdings.php          -> add a purchase (JSON body)
+ *   POST   /controllers/holdings.php          -> add a purchase (JSON body); the ticker must be in
+ *                                                the stock lists and Tadawul shares must be whole
  *   PUT    /controllers/holdings.php?id=3     -> correct quantity and price (JSON body)
  *   DELETE /controllers/holdings.php?id=3     -> delete a holding
  *
@@ -31,6 +32,15 @@ function positiveNumberError(string $value, string $label): ?string
 {
     if (!is_numeric($value) || (float) $value <= 0 || (float) $value > 1e9) {
         return "$label must be a number greater than 0.";
+    }
+    return null;
+}
+
+/** Returns an error message when a Tadawul quantity has a fraction, otherwise null. */
+function wholeSharesError(string $quantity, string $market): ?string
+{
+    if ($market === 'Tadawul' && is_numeric($quantity) && (float) $quantity != floor((float) $quantity)) {
+        return 'Saudi stocks (Tadawul) can only be bought in whole shares.';
     }
     return null;
 }
@@ -68,10 +78,15 @@ try {
         } elseif (!isset($errors['ticker']) && $market !== StockCatalog::marketFor($ticker)) {
             // Digits-only tickers are Tadawul stocks, everything else is a US stock.
             $errors['market'] = 'A ticker made of digits belongs to Tadawul, any other ticker to the US market.';
+        } elseif (!isset($errors['ticker']) && !StockCatalog::exists($ticker)) {
+            // Only tickers found in the stock lists can be added.
+            $errors['ticker'] = 'This ticker was not found. Pick a stock from the suggestions.';
         }
 
         $quantity = trim((string) ($data['quantity'] ?? ''));
         if ($message = positiveNumberError($quantity, 'Quantity')) {
+            $errors['quantity'] = $message;
+        } elseif ($message = wholeSharesError($quantity, $market)) {
             $errors['quantity'] = $message;
         }
 
@@ -97,10 +112,17 @@ try {
         $id = readIdFromUrl();
         $data = readJsonBody();
 
+        $market = HoldingModel::marketOf($id);
+        if ($market === null) {
+            respond(404, ['error' => 'That holding does not exist.']);
+        }
+
         $errors = [];
 
         $quantity = trim((string) ($data['quantity'] ?? ''));
         if ($message = positiveNumberError($quantity, 'Quantity')) {
+            $errors['quantity'] = $message;
+        } elseif ($message = wholeSharesError($quantity, $market)) {
             $errors['quantity'] = $message;
         }
 
@@ -111,10 +133,6 @@ try {
 
         if ($errors) {
             respond(422, ['error' => 'Please fix the highlighted fields.', 'fields' => $errors]);
-        }
-
-        if (!HoldingModel::exists($id)) {
-            respond(404, ['error' => 'That holding does not exist.']);
         }
 
         HoldingModel::update($id, $quantity, $price);

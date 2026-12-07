@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import FormField from './FormField.jsx'
 import StockSearch from './StockSearch.jsx'
-import { currencyOf, marketName, marketOf } from '../format.js'
-import { validateNewHolding } from '../validation.js'
+import { marketOf } from '../format.js'
+import { numbersOnly, validateNewHolding } from '../validation.js'
 
 const EMPTY_FORM = { ticker: '', quantity: '', price: '' }
 
@@ -16,12 +16,10 @@ export default function HoldingForm({ onSubmit }) {
   const [saving, setSaving] = useState(false)
   const quantityRef = useRef(null)
 
-  const hasTicker = values.ticker.trim() !== ''
-  const market = marketOf(values.ticker)
-
+  // Shares and price accept numbers only (digits and one decimal point).
   function handleChange(event) {
     const { name, value } = event.target
-    setValues((current) => ({ ...current, [name]: value }))
+    setValues((current) => ({ ...current, [name]: numbersOnly(value) }))
   }
 
   // The user chose a suggestion: fill in the ticker and move on to the shares.
@@ -70,7 +68,6 @@ export default function HoldingForm({ onSubmit }) {
           value={values.ticker}
           onChange={(text) => setValues((current) => ({ ...current, ticker: text }))}
           onPick={handlePick}
-          hint={hasTicker ? `→ ${marketName(market)}, prices in ${currencyOf(market)}` : ''}
           error={errors.ticker}
         />
 
@@ -78,10 +75,9 @@ export default function HoldingForm({ onSubmit }) {
           <input
             ref={quantityRef}
             name="quantity"
-            type="number"
+            type="text"
             inputMode="decimal"
-            min="0"
-            step="any"
+            autoComplete="off"
             value={values.quantity}
             onChange={handleChange}
             placeholder="0.5 is allowed"
@@ -92,10 +88,9 @@ export default function HoldingForm({ onSubmit }) {
         <FormField label="Buy price" error={errors.price}>
           <input
             name="price"
-            type="number"
+            type="text"
             inputMode="decimal"
-            min="0"
-            step="any"
+            autoComplete="off"
             value={values.price}
             onChange={handleChange}
             placeholder="Price per share"

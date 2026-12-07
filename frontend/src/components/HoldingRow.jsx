@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import PnlDisplay from './PnlDisplay.jsx'
 import PriceDisplay from './PriceDisplay.jsx'
 import { costOf, currencyOf, formatMoney } from '../format.js'
-import { validateChanges } from '../validation.js'
+import { numbersOnly, validateChanges } from '../validation.js'
 
 // One table row. It can show the holding, edit it, or confirm a delete.
 // Props:
@@ -38,11 +38,11 @@ export default function HoldingRow({ holding, priceInfo, onSave, onDelete }) {
 
   function handleChange(event) {
     const { name, value } = event.target
-    setValues((current) => ({ ...current, [name]: value }))
+    setValues((current) => ({ ...current, [name]: numbersOnly(value) }))
   }
 
   async function save() {
-    const problems = validateChanges(values)
+    const problems = validateChanges(values, holding.market)
     setErrors(problems)
     if (Object.keys(problems).length > 0) {
       return
@@ -103,10 +103,9 @@ export default function HoldingRow({ holding, priceInfo, onSave, onDelete }) {
                 Shares
                 <input
                   name="quantity"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min="0"
-                  step="any"
+                  autoComplete="off"
                   value={values.quantity}
                   onChange={handleChange}
                   onKeyDown={handleEditKeyDown}
@@ -118,10 +117,9 @@ export default function HoldingRow({ holding, priceInfo, onSave, onDelete }) {
                 Avg buy price
                 <input
                   name="price"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min="0"
-                  step="any"
+                  autoComplete="off"
                   value={values.price}
                   onChange={handleChange}
                   onKeyDown={handleEditKeyDown}

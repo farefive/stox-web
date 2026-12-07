@@ -5,8 +5,9 @@ declare(strict_types=1);
  * Search suggestions API.
  *   GET /controllers/suggestions.php?q=nvi -> up to 8 matching stocks
  *
- * A search made only of digits looks in the Tadawul list, anything else in the
- * US list. Each result is { symbol, name, market }.
+ * A search made only of digits looks in the Tadawul list; a search with letters
+ * looks in both lists. Only English letters are accepted: any other character
+ * gives an empty list. Each result is { symbol, name, market }.
  */
 
 require_once __DIR__ . '/../models/StockCatalog.php';

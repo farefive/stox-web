@@ -208,7 +208,6 @@ label, .field {
 .suggestions li.active { background: var(--highlight); }
 .suggestions li.active span { color: var(--text); } /* the grey company name would be too faint on the highlight */
 
-.market-hint { color: var(--gain); font-size: 0.8rem; font-weight: 600; }
 .field-hint { color: var(--muted); font-size: 0.8rem; }
 
 input, select {

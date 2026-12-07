@@ -3,20 +3,26 @@ import { getSuggestions } from '../api.js'
 
 const LIST_ID = 'ticker-suggestions'
 
+// Only these characters can be typed: English letters, digits, spaces and the few
+// symbols found in tickers and company names (for example "AT&T" or "Co.").
+// Anything else, such as Arabic letters, is removed from the text.
+const NOT_ALLOWED = /[^A-Za-z0-9 .,&-]/g
+
 // A ticker box that suggests stocks while you type. The suggestions come from the
-// stock lists on the server: digits search the Saudi list, anything else the US list.
+// stock lists on the server: digits search the Saudi list, letters search both the
+// US and the Saudi list (by symbol or company name).
 //
 // Props:
 //   value     - the text in the box
 //   onChange  - called with the new text when the user types
 //   onPick    - called with { symbol, name, market } when the user chooses a suggestion
-//   hint      - small text under the box (for example which market the ticker belongs to)
 //   error     - validation message to show under the box
-export default function StockSearch({ value, onChange, onPick, hint, error }) {
+export default function StockSearch({ value, onChange, onPick, error }) {
   const [suggestions, setSuggestions] = useState([])
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1) // index of the highlighted suggestion, -1 = none
   const [unavailable, setUnavailable] = useState(false)
+  const [removed, setRemoved] = useState(false) // true when characters were taken out of the text
   const justPicked = useRef(false)
 
   // Ask the server shortly after the user stops typing, and ignore answers that
@@ -95,7 +101,12 @@ export default function StockSearch({ value, onChange, onPick, hint, error }) {
           id="ticker"
           name="ticker"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => {
+            const text = event.target.value
+            const cleaned = text.replace(NOT_ALLOWED, '')
+            setRemoved(cleaned !== text)
+            onChange(cleaned)
+          }}
           onKeyDown={handleKeyDown}
           onFocus={() => suggestions.length > 0 && setOpen(true)}
           onBlur={() => setOpen(false)}
@@ -132,7 +143,7 @@ export default function StockSearch({ value, onChange, onPick, hint, error }) {
         )}
       </div>
 
-      {hint && <span className="market-hint">{hint}</span>}
+      {removed && <span className="field-hint">Please use English letters only.</span>}
       {unavailable && (
         <span className="field-hint">
           Suggestions are unavailable right now. You can still type the ticker.

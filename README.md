@@ -13,7 +13,7 @@ Built with **React** (Vite) and React Router on the front end, a **PHP** API, an
 - **Search as you type** when adding a stock: type a ticker or company name and pick from the
   suggestions (arrow keys and Enter, or the mouse). A ticker made only of digits is a Saudi (Tadawul)
   stock, anything else is a US stock, and the app works out the market for you.
-- **Add purchases**, including fractional shares (for example 0.5). Buying a stock you already own adds to
+- **Add purchases**, including fractional US shares (for example 0.5). Saudi (Tadawul) shares must be whole numbers. Buying a stock you already own adds to
   its shares and recalculates the weighted average buy price.
 - **Three portfolio views:** the main portfolio with every holding, a US market portfolio and a Saudi
   market portfolio, each with its own totals. The choice is kept in the address (`?portfolio=us`).
@@ -377,9 +377,11 @@ stox-web/
   `root` database account (on a Mac, the `stox` account from the macOS steps), so do not host it on
   the internet as it is.
 - API keys stay in PHP, never in the React code.
-- Search suggestions follow one rule: digits search the Saudi list, anything else the US list. So a
-  Saudi company cannot be found by typing its name in letters. Tickers that are not in the lists can
-  still be typed and added by hand.
+- Search suggestions: digits search the Saudi list, letters search both lists, so a Saudi company
+  can be found by its name (for example "saudi" or "aramco"). The box accepts English letters, digits
+  and a few symbols only; other characters, such as Arabic letters, are removed. Only tickers found in
+  the two lists can be added, so a made-up ticker such as 22222 is refused; a very new listing that is
+  missing from the lists cannot be added until the list is updated.
 - The two stock lists are static CSV files, so very new listings may be missing from the suggestions.
 - Check Sahmk's [commercial usage policy](https://www.sahmk.sa/en/legal/commercial-usage) before
   showing its prices to other people (for example through the public ngrok link).

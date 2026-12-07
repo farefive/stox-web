@@ -55,6 +55,16 @@ class HoldingModel
         return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
     }
 
+    /** Returns the market ('US' or 'Tadawul') of a holding, or null when it does not exist. */
+    public static function marketOf(int $id): ?string
+    {
+        $stmt = Database::connection()->prepare('SELECT market FROM holdings WHERE id = :id_value');
+        $stmt->bindParam('id_value', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : (string) $row['market'];
+    }
+
     /**
      * Corrects the quantity and average buy price of one holding.
      * Check exists() first: MariaDB reports 0 changed rows when the new values

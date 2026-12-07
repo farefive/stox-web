@@ -11,7 +11,7 @@ export default function About() {
       </p>
       <h2>What you can do</h2>
       <ul>
-        <li>Search for a stock by ticker or company name and add a purchase, including fractional shares such as 0.5.</li>
+        <li>Search for a stock by ticker or company name and add a purchase, including fractional US shares such as 0.5 (Saudi shares are whole).</li>
         <li>See your holdings in the main portfolio, or only the US or only the Saudi stocks.</li>
         <li>Buy the same stock again and see the average buy price recalculated.</li>
         <li>Search, sort, edit and delete your holdings.</li>
