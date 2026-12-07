@@ -24,8 +24,8 @@
 body.light {
   --bg: #f4f6fa;
   --card: #ffffff;
-  --raised: #eaf0fa;
-  --highlight: #cdeee6;
+  --raised: #f0f4fa;
+  --highlight: #d9f2ec;
   --text: #1c2333;
   --muted: #5d6779;
   --accent: #007a64; /* darker teal, 4.5:1 or better on white */
@@ -206,6 +206,7 @@ label, .field {
   white-space: nowrap;
 }
 .suggestions li.active { background: var(--highlight); }
+.suggestions li.active span { color: var(--text); } /* the grey company name would be too faint on the highlight */
 
 .market-hint { color: var(--gain); font-size: 0.8rem; font-weight: 600; }
 .field-hint { color: var(--muted); font-size: 0.8rem; }
