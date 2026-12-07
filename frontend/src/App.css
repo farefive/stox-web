@@ -292,7 +292,8 @@ tbody tr:hover { background: var(--raised); }
 /* Small buttons and inputs inside the table */
 td button { padding: 0.35rem 0.7rem; font-size: 0.85rem; margin-left: 0.4rem; }
 td input { width: 7.5rem; text-align: right; padding: 0.35rem 0.5rem; }
-td.actions { white-space: nowrap; }
+/* The buttons may wrap, so the "Delete AAPL? Yes, delete / Cancel" question never makes the row wider than the card */
+td.actions { white-space: normal; text-align: right; }
 .confirm-text { font-size: 0.85rem; color: var(--danger); }
 tr.editing { background: var(--raised); }
 tr.problem-row td { border-bottom: 1px solid var(--border); padding-top: 0; }

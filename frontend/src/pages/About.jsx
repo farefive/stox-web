@@ -16,10 +16,14 @@ export default function About() {
         <li>Buy the same stock again and see the average buy price recalculated.</li>
         <li>Search, sort, edit and delete your holdings.</li>
         <li>Open a holding to see its details.</li>
+        <li>See summary cards, an allocation chart and a profit/loss chart for the portfolio on screen.</li>
+        <li>Show the amounts in US dollars or Saudi riyals, or keep each market in its own currency.</li>
+        <li>Switch between a dark and a light theme.</li>
       </ul>
       <h2>How it is built</h2>
       <p>
-        The pages are built with React and React Router. A PHP API stores the holdings in a
+        The pages are built with React and React Router, and Firebase Authentication provides the
+        login. A PHP API stores the holdings in a
         MariaDB database and fetches prices: Finnhub for US stocks and Sahmk for Saudi stocks
         (Saudi prices are delayed about 15 minutes on the free plan). The app began as a Java
         desktop project for CPIT-252 and was rebuilt for CPIT-405.

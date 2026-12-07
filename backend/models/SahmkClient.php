@@ -40,7 +40,7 @@ class SahmkClient
         $body = curl_exec($curl);
         $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
         $errorCode = curl_errno($curl);
-        curl_close($curl);
+        // No curl_close(): the handle is freed automatically (PHP 8.0+), and PHP 8.5 reports the call as deprecated.
 
         if ($body === false) {
             // Log only the error number: the full text could include request details.
