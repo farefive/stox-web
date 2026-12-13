@@ -38,6 +38,12 @@ CREATE TABLE IF NOT EXISTS price_cache (
 -- (The column is not called "delayed" because that is a reserved word in MariaDB.)
 ALTER TABLE price_cache ADD COLUMN IF NOT EXISTS is_delayed TINYINT(1) NOT NULL DEFAULT 0;
 
+-- The site-wide visit count is stored in the row with id 1.
+CREATE TABLE IF NOT EXISTS site_visits (
+  id    TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  total BIGINT UNSIGNED NOT NULL
+) ENGINE=InnoDB;
+
 -- Sample data
 INSERT IGNORE INTO holdings (ticker, market, quantity, average_buy_price) VALUES
   ('AAPL', 'US',      10,  150.0000),

@@ -7,8 +7,7 @@ declare(strict_types=1);
  *
  *   php -S localhost:8000 -t frontend/dist backend/router.php
  *
- *   /api/holdings.php, /api/prices.php, /api/suggestions.php -> the controllers
- *                                        (nothing else under /api)
+ *   /api/holdings.php, /api/prices.php, /api/suggestions.php, /api/visits.php -> the controllers
  *   a real file inside frontend/dist   -> sent as it is
  *   any other address                  -> index.html, so React Router pages
  *                                         such as /holdings/3 work after a refresh
@@ -19,7 +18,7 @@ declare(strict_types=1);
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
 if (str_starts_with($path, '/api/')) {
-    $allowed = ['holdings.php', 'prices.php', 'suggestions.php'];
+    $allowed = ['holdings.php', 'prices.php', 'suggestions.php', 'visits.php'];
     $name = substr($path, strlen('/api/'));
 
     if (in_array($name, $allowed, true)) {
