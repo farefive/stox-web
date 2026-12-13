@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getSuggestions } from '../api.js'
+import StockLogo from './StockLogo.jsx'
 
 const LIST_ID = 'ticker-suggestions'
 
@@ -135,6 +136,7 @@ export default function StockSearch({ value, onChange, onPick, error }) {
                 }}
                 onMouseEnter={() => setActive(index)}
               >
+                <StockLogo ticker={suggestion.symbol} market={suggestion.market} small />
                 <strong>{suggestion.symbol}</strong>
                 <span>{suggestion.name}</span>
               </li>

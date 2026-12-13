@@ -15,6 +15,8 @@ Built with **React** (Vite) and React Router on the front end, a **PHP** API, an
   stock, anything else is a US stock, and the app works out the market for you.
 - **Add purchases**, including fractional US shares (for example 0.5). Saudi (Tadawul) shares must be whole numbers. Buying a stock you already own adds to
   its shares and recalculates the weighted average buy price.
+- **Company logos** before each ticker in the table and in the search suggestions, loaded in the browser from Tadawul Group (Saudi stocks) and EODHD (US stocks). A stock without a logo shows an empty box.
+- **Your own column order:** small ◀ ▶ buttons under each table heading move that column left or right. The order is remembered in a cookie, and "Reset column order" restores the default. (Hidden on phones.)
 - **Three portfolio views:** the main portfolio with every holding, a US market portfolio and a Saudi
   market portfolio, each with its own totals. The choice is kept in the address (`?portfolio=us`).
 - **Live prices:** US stocks from Finnhub and Saudi stocks from Sahmk (about 15 minutes delayed on the

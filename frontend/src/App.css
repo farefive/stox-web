@@ -191,7 +191,7 @@ label, .field {
 .suggestions li {
   display: flex;
   gap: 0.6rem;
-  align-items: baseline;
+  align-items: center;
   padding: 0.5rem 0.6rem;
   border-radius: 6px;
   color: var(--text);
@@ -287,6 +287,21 @@ tbody tr:hover { background: var(--raised); }
   border-radius: 2px;
 }
 .sort-button:hover { color: var(--accent); }
+
+/* The arrows that move a column left or right */
+.move-buttons { display: flex; margin-top: 0.1rem; } /* on its own line, so the headers do not get wider */
+th.num .move-buttons { justify-content: flex-end; }
+th .move-button {
+  padding: 0 0.25rem;
+  margin: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.65rem;
+  border-radius: 3px;
+}
+th .move-button:hover:not(:disabled) { color: var(--accent); }
+th .move-button:disabled { opacity: 0.3; cursor: default; }
+.reset-columns { margin-top: 0.6rem; }
 
 /* Small buttons and inputs inside the table */
 td button { padding: 0.35rem 0.7rem; font-size: 0.85rem; margin-left: 0.4rem; }
@@ -404,6 +419,7 @@ h3 { margin: 0.75rem 0 0.4rem; font-size: 1rem; }
    tighten the table and stack the row buttons so nothing needs sideways scrolling. */
 @media (max-width: 600px) {
   .hide-small { display: none; }
+  .move-buttons { display: none; } /* column order is changed on a larger screen */
   table { font-size: 0.9rem; }
   th { font-size: 0.7rem; }
   th, td { padding: 0.5rem 0.2rem; }
@@ -418,3 +434,11 @@ h3 { margin: 0.75rem 0 0.4rem; font-size: 1rem; }
   .container { padding: 0.75rem; }
   .site-header { padding: 0.6rem 0.75rem; }
 }
+
+/* Company logo column */
+.logo-cell { width: 2.5rem; padding-right: 0; }
+.stock-logo { display: block; width: 28px; height: 28px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px; }
+.logo-empty { display: block; flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px; background: var(--raised); }
+.stock-logo { flex-shrink: 0; }
+.stock-logo.pending { opacity: 0; } /* no white box while the picture is loading or missing */
+.stock-logo.small, .logo-empty.small { width: 22px; height: 22px; border-radius: 5px; }

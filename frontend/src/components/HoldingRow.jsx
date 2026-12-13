@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import PnlDisplay from './PnlDisplay.jsx'
 import PriceDisplay from './PriceDisplay.jsx'
 import { costOf, currencyOf, formatMoney } from '../format.js'
+import StockLogo from './StockLogo.jsx'
 import { numbersOnly, validateChanges } from '../validation.js'
 
 // One table row. It can show the holding, edit it, or confirm a delete.
@@ -11,7 +12,8 @@ import { numbersOnly, validateChanges } from '../validation.js'
 //   priceInfo - { price, source, message } from the prices API, or undefined
 //   onSave    - async (id, { quantity, price }) -> saves the edit
 //   onDelete  - async (id) -> deletes the holding
-export default function HoldingRow({ holding, priceInfo, onSave, onDelete }) {
+//   columns   - the keys of the data columns in the order the user chose, for example ['ticker', 'market', ...]
+export default function HoldingRow({ holding, priceInfo, onSave, onDelete, columns }) {
   const [mode, setMode] = useState('view') // 'view' | 'edit' | 'confirm-delete'
   const [values, setValues] = useState({ quantity: '', price: '' })
   const [errors, setErrors] = useState({})
@@ -83,10 +85,29 @@ export default function HoldingRow({ holding, priceInfo, onSave, onDelete }) {
     }
   }
 
+  // One cell for each data column. The row shows them in the order the user chose.
+  const cells = {
+    ticker: (
+      <td key="ticker">
+        <Link to={`/holdings/${holding.id}`}><strong>{holding.ticker}</strong></Link>
+      </td>
+    ),
+    market: <td key="market" className="hide-small">{holding.market}</td>,
+    quantity: <td key="quantity" className="num">{Number(holding.quantity)}</td>,
+    average: (
+      <td key="average" className="num hide-small">
+        {formatMoney(Number(holding.average_buy_price), currency)}
+      </td>
+    ),
+    cost: <td key="cost" className="num hide-small">{formatMoney(costOf(holding), currency)}</td>,
+    price: <td key="price" className="num"><PriceDisplay info={priceInfo} currency={currency} /></td>,
+    pnl: <td key="pnl" className="num"><PnlDisplay holding={holding} info={priceInfo} /></td>,
+  }
+
   const problems = [errors.quantity, errors.price, message].filter(Boolean)
   const problemRow = problems.length > 0 && (
     <tr className="problem-row">
-      <td colSpan="8">
+      <td colSpan="9">
         <p className="error" role="alert">{problems.join(' ')}</p>
       </td>
     </tr>
@@ -96,6 +117,7 @@ export default function HoldingRow({ holding, priceInfo, onSave, onDelete }) {
     return (
       <Fragment>
         <tr className="editing">
+          <td className="logo-cell"><StockLogo ticker={holding.ticker} market={holding.market} /></td>
           <td><strong>{holding.ticker}</strong></td>
           <td colSpan="6">
             <div className="edit-fields">
@@ -142,17 +164,8 @@ export default function HoldingRow({ holding, priceInfo, onSave, onDelete }) {
     <Fragment>
       {/* Mouse: double-click a row to edit it. The Edit button does the same. */}
       <tr onDoubleClick={startEdit}>
-        <td>
-          <Link to={`/holdings/${holding.id}`}><strong>{holding.ticker}</strong></Link>
-        </td>
-        <td className="hide-small">{holding.market}</td>
-        <td className="num">{Number(holding.quantity)}</td>
-        <td className="num hide-small">
-          {formatMoney(Number(holding.average_buy_price), currency)}
-        </td>
-        <td className="num hide-small">{formatMoney(costOf(holding), currency)}</td>
-        <td className="num"><PriceDisplay info={priceInfo} currency={currency} /></td>
-        <td className="num"><PnlDisplay holding={holding} info={priceInfo} /></td>
+        <td className="logo-cell"><StockLogo ticker={holding.ticker} market={holding.market} /></td>
+        {columns.map((key) => cells[key])}
         <td className="num actions">
           {mode === 'confirm-delete' ? (
             <>
