@@ -248,6 +248,37 @@ button.danger { background: var(--danger); color: var(--on-accent); }
 .hint { color: var(--muted); font-size: 0.85rem; }
 
 /* ----- dashboard ----- */
+
+.market-photo { margin: 0 0 1rem; }
+
+.market-photo-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(7rem, 22vw, 12rem);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--raised);
+  color: var(--muted);
+}
+
+.market-photo-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  visibility: hidden;
+}
+
+.market-photo-frame img.is-ready { visibility: visible; }
+
+.market-photo figcaption {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
 .toolbar {
   display: flex;
   flex-wrap: wrap;

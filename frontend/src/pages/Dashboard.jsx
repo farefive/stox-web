@@ -4,6 +4,7 @@ import HoldingsTable from '../components/HoldingsTable.jsx'
 import SummaryCards from '../components/SummaryCards.jsx'
 import AllocationChart from '../components/AllocationChart.jsx'
 import PnlChart from '../components/PnlChart.jsx'
+import MarketPhoto from '../components/MarketPhoto.jsx'
 import { useHoldings } from '../contexts/HoldingsContext.jsx'
 import { SAR_PER_USD, costOf, pnlOf, priceKey } from '../format.js'
 import usePageTitle from '../usePageTitle.js'
@@ -126,6 +127,7 @@ export default function Dashboard() {
   return (
     <section className="card">
       <h1>Your holdings</h1>
+      <MarketPhoto />
 
       {loading && <p>Loading…</p>}
 
