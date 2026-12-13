@@ -5,6 +5,7 @@ dist/
 backend/config/local*.php
 !backend/config/local.example.php
 *.log
+/.stox-final/
 
 # Private study notes, kept on this computer only
 docs/course-topics.md
