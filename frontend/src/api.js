@@ -32,6 +32,14 @@ export async function getHoldings() {
   return data.holdings
 }
 
+let visitRequest
+
+export function recordVisit() {
+  // Share the request for this page load, including React's development remount.
+  visitRequest ??= request('visits.php', { method: 'POST' }).then(data => data.total)
+  return visitRequest
+}
+
 // Up to 8 stocks matching what the user typed: [{ symbol, name, market }, ...].
 export async function getSuggestions(query) {
   const data = await request(`suggestions.php?q=${encodeURIComponent(query)}`)

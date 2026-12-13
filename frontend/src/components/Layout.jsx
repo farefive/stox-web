@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router'
+import { recordVisit } from '../api.js'
 import { useAuth } from '../contexts/AuthContext.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 
@@ -6,6 +8,17 @@ import ThemeToggle from './ThemeToggle.jsx'
 export default function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [visitCount, setVisitCount] = useState('…')
+
+  useEffect(() => {
+    let active = true
+    recordVisit().then(total => {
+      if (active) setVisitCount(total.toLocaleString())
+    }).catch(() => {
+      if (active) setVisitCount('Unavailable')
+    })
+    return () => { active = false }
+  }, [])
 
   async function handleLogout() {
     try {
@@ -21,10 +34,15 @@ export default function Layout() {
       <a className="skip-link" href="#main">Skip to main content</a>
 
       <header className="site-header">
-        <Link to="/" className="brand">
-          <img src="/logo.png" alt="stoX logo" width="36" height="36" />
-          <span>stoX</span>
-        </Link>
+        <div className="header-brand">
+          <Link to="/" className="brand">
+            <img src="/logo.png" alt="" width="36" height="36" />
+            <span>stoX</span>
+          </Link>
+          <span className="visit-count" role="status">
+            Total visits <strong>{visitCount}</strong>
+          </span>
+        </div>
         <nav aria-label="Main">
           {user && <Link to="/">Dashboard</Link>}
           {user && <Link to="/add">Add purchase</Link>}
