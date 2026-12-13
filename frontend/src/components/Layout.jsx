@@ -13,7 +13,7 @@ export default function Layout() {
   useEffect(() => {
     let active = true
     recordVisit().then(total => {
-      if (active) setVisitCount(total.toLocaleString())
+      if (active) setVisitCount(total)
     }).catch(() => {
       if (active) setVisitCount('Unavailable')
     })
@@ -36,7 +36,7 @@ export default function Layout() {
       <header className="site-header">
         <div className="header-brand">
           <Link to="/" className="brand">
-            <img src="/logo.png" alt="" width="36" height="36" />
+            <img src="/logo.png" alt="stoX logo" width="36" height="36" />
             <span>stoX</span>
           </Link>
           <span className="visit-count" role="status">

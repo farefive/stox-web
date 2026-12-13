@@ -34,9 +34,17 @@ export async function getHoldings() {
 
 let visitRequest
 
+// Returns the total number of visits. A visit is counted once per browser session:
+// a session cookie remembers it, so reloading the page only reads the total.
 export function recordVisit() {
   // Share the request for this page load, including React's development remount.
-  visitRequest ??= request('visits.php', { method: 'POST' }).then(data => data.total)
+  if (!visitRequest) {
+    const counted = document.cookie.split(';').map((part) => part.trim()).includes('visited=yes')
+    visitRequest = request('visits.php', { method: counted ? 'GET' : 'POST' }).then((data) => {
+      document.cookie = 'visited=yes; path=/'
+      return data.total
+    })
+  }
   return visitRequest
 }
 

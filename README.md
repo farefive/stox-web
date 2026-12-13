@@ -17,6 +17,8 @@ Built with **React** (Vite) and React Router on the front end, a **PHP** API, an
   its shares and recalculates the weighted average buy price.
 - **Company logos** before each ticker in the table and in the search suggestions, loaded in the browser from Tadawul Group (Saudi stocks) and EODHD (US stocks). A stock without a logo shows an empty box.
 - **Your own column order:** small ◀ ▶ buttons under each table heading move that column left or right. The order is remembered in a cookie, and "Reset column order" restores the default. (Hidden on phones.)
+- **Visit counter** in the header: the total number of visits, stored in the database. A visit is counted
+  once per browser session, so reloading does not add to it.
 - **Three portfolio views:** the main portfolio with every holding, a US market portfolio and a Saudi
   market portfolio, each with its own totals. The choice is kept in the address (`?portfolio=us`).
 - **Live prices:** US stocks from Finnhub and Saudi stocks from Sahmk (about 15 minutes delayed on the
@@ -164,6 +166,17 @@ These steps use [Homebrew](https://brew.sh/) instead of XAMPP. Skip them on Wind
 
 Then run the demo with `./start-demo.sh` (see Option A below).
 
+## Updating a copy that was set up earlier
+
+The visit counter needs one new table. Run these two statements once in your `stox` database (for
+example in phpMyAdmin; on a Mac, run `mariadb stox`, because the `stox` account cannot create tables). Do not re-run all of `install.sql` for this: it
+would add back any sample holdings you deleted.
+
+```sql
+CREATE TABLE IF NOT EXISTS site_visits (id TINYINT UNSIGNED NOT NULL PRIMARY KEY, total BIGINT UNSIGNED NOT NULL) ENGINE=InnoDB;
+INSERT IGNORE INTO site_visits (id, total) VALUES (1, 0);
+```
+
 ## Set up the login (Firebase)
 
 The login uses [Firebase Authentication](https://firebase.google.com/), as in the course notes
@@ -297,6 +310,8 @@ The PHP API returns JSON. In the demo it lives under `/api/`; in development mod
 | DELETE | `holdings.php?id=3` | delete a holding | 200 |
 | GET | `prices.php` | current price of every stock, keyed `MARKET:TICKER` | 200 |
 | GET | `suggestions.php?q=nvi` | up to 8 matching stocks from the CSV lists | 200 |
+| GET | `visits.php` | total number of visits | 200 |
+| POST | `visits.php` | count one visit and return the total | 200 |
 
 Errors: 400 (bad id or body), 404 (no such holding), 405 (method), 422 (invalid fields), 500.
 
@@ -344,6 +359,7 @@ stox-web/
     models/Database.php       PDO connection
     models/HoldingModel.php   all SQL for the holdings table
     models/PriceModel.php     saved prices (price_cache table)
+    models/VisitModel.php     visit count (site_visits table)
     models/FinnhubClient.php  asks Finnhub for a US price
     models/SahmkClient.php    asks Sahmk for a Saudi price
     models/PriceException.php the errors the two price clients raise
@@ -351,6 +367,7 @@ stox-web/
     controllers/holdings.php  list, add, edit, delete (validation + JSON responses)
     controllers/prices.php    current prices for the whole portfolio
     controllers/suggestions.php  search suggestions
+    controllers/visits.php    visit counter
     controllers/respond.php   shared JSON response helper
     router.php                demo router: serves the built React app and the API on one address
   database/install.sql        creates the database, tables and sample rows

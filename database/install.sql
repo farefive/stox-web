@@ -44,6 +44,8 @@ CREATE TABLE IF NOT EXISTS site_visits (
   total BIGINT UNSIGNED NOT NULL
 ) ENGINE=InnoDB;
 
+INSERT IGNORE INTO site_visits (id, total) VALUES (1, 0);
+
 -- Sample data
 INSERT IGNORE INTO holdings (ticker, market, quantity, average_buy_price) VALUES
   ('AAPL', 'US',      10,  150.0000),
